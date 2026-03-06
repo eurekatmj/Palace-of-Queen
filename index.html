@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -160,6 +161,7 @@ flex-direction:column;
 }
 
 </style>
+
 </head>
 
 <body>
@@ -184,19 +186,16 @@ flex-direction:column;
 
 </section>
 
-
 <div class="filters">
 
-<button onclick="filter('all')">All</button>
-<button onclick="filter('kurti')">Kurtis</button>
-<button onclick="filter('saree')">Sarees</button>
-<button onclick="filter('western')">Western</button>
+<button onclick="filterProducts('all')">All</button>
+<button onclick="filterProducts('kurti')">Kurtis</button>
+<button onclick="filterProducts('saree')">Sarees</button>
+<button onclick="filterProducts('western')">Western</button>
 
 </div>
 
-
 <div class="products" id="products"></div>
-
 
 <!-- CART -->
 
@@ -228,6 +227,14 @@ price:999,
 cat:"kurti",
 size:true,
 img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c"
+},
+
+{
+name:"Royal Party Kurti",
+price:1299,
+cat:"kurti",
+size:true,
+img:"https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03"
 },
 
 {
@@ -268,17 +275,125 @@ price:1399,
 cat:"western",
 size:true,
 img:"https://images.unsplash.com/photo-1520975698519-59c4b9f5f28d"
-},
-
-{
-name:"Royal Party Kurti",
-price:1299,
-cat:"kurti",
-size:true,
-img:"https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03"
 }
 
 ];
+
+let cart=[];
+
+function displayProducts(items){
+
+let html="";
+
+items.forEach((p,i)=>{
+
+html+=`
+
+<div class="card">
+
+<img src="${p.img}">
+
+<h4>${p.name}</h4>
+
+<p class="price">₹${p.price}</p>
+
+${p.size ? `
+
+<select id="size${i}">
+<option>M</option>
+<option>L</option>
+<option>XL</option>
+<option>2XL</option>
+<option>3XL</option>
+</select>
+
+` : `<p>Free Size</p>`}
+
+<br>
+
+<button onclick="addCart(${i})">Add to Cart</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("products").innerHTML=html;
+
+}
+
+displayProducts(products);
+
+function filterProducts(cat){
+
+if(cat==="all"){
+
+displayProducts(products);
+
+}else{
+
+displayProducts(products.filter(p=>p.cat===cat));
+
+}
+
+}
+
+function addCart(i){
+
+let size="Free Size";
+
+if(products[i].size){
+
+size=document.getElementById("size"+i).value;
+
+}
+
+cart.push({
+
+name:products[i].name,
+price:products[i].price,
+size:size
+
+});
+
+showCart();
+
+}
+
+function showCart(){
+
+let html="";
+
+cart.forEach(item=>{
+
+html+=`<p>${item.name} (${item.size}) - ₹${item.price}</p>`;
+
+});
+
+document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function toggleCart(){
+
+document.getElementById("cart").classList.toggle("active");
+
+}
+
+function whatsappOrder(){
+
+let msg="Hello, I want to order:%0A";
+
+cart.forEach(i=>{
+
+msg+=`${i.name} (${i.size}) - ₹${i.price}%0A`;
+
+});
+
+window.open(`https://wa.me/91XXXXXXXXXX?text=${msg}`);
+
+}
 
 </script>
 
