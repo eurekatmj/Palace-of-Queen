@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Palace of Queen</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins;
+background:#fff;
+}
+
+/* HEADER */
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 30px;
+background:linear-gradient(45deg,#ff2e93,#ff8a5c);
+color:white;
+flex-wrap:wrap;
+}
+
+nav a{
+margin:10px;
+text-decoration:none;
+color:white;
+font-weight:500;
+}
+
+.cart-btn{
+background:white;
+color:#ff2e93;
+padding:8px 15px;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* HERO */
+
+.hero{
+text-align:center;
+padding:60px 20px;
+background:linear-gradient(120deg,#ffe0f0,#ffd6c0);
+}
+
+.hero h2{
+color:#ff2e93;
+font-size:35px;
+}
+
+/* FILTER */
+
+.filters{
+text-align:center;
+margin-top:20px;
+}
+
+.filters button{
+margin:5px;
+padding:8px 15px;
+border:none;
+background:#ff2e93;
+color:white;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* PRODUCTS GRID */
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+padding:30px;
+}
+
+/* CARD */
+
+.card{
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+border-radius:10px;
+padding:10px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card img{
+width:100%;
+border-radius:10px;
+}
+
+.price{
+color:#ff2e93;
+font-weight:bold;
+}
+
+select{
+padding:5px;
+margin:5px;
+}
+
+button{
+background:#ff2e93;
+color:white;
+border:none;
+padding:8px 15px;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* CART */
+
+.cart{
+position:fixed;
+top:0;
+right:-350px;
+width:350px;
+height:100%;
+background:white;
+box-shadow:-5px 0 20px rgba(0,0,0,0.2);
+padding:20px;
+transition:0.4s;
+overflow:auto;
+}
+
+.cart.active{
+right:0;
+}
+
+.checkout{
+background:#25D366;
+width:100%;
+margin-top:10px;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+.hero h2{
+font-size:25px;
+}
+
+header{
+flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h2>👑 Palace of Queen</h2>
+
+<nav>
+<a href="#">Home</a>
+<a href="#">Collections</a>
+</nav>
+
+<div class="cart-btn" onclick="toggleCart()">🛒 Cart</div>
+
+</header>
+
+<section class="hero">
+
+<h2>Royal Boutique Collection</h2>
+<p>Kurtis • Sarees • Western Dresses</p>
+
+</section>
+
+
+<div class="filters">
+
+<button onclick="filter('all')">All</button>
+<button onclick="filter('kurti')">Kurtis</button>
+<button onclick="filter('saree')">Sarees</button>
+<button onclick="filter('western')">Western</button>
+
+</div>
+
+
+<div class="products" id="products"></div>
+
+
+<!-- CART -->
+
+<div class="cart" id="cart">
+
+<h3>Your Cart</h3>
+
+<div id="cartItems"></div>
+
+<button class="checkout" onclick="whatsappOrder()">Order on WhatsApp</button>
+
+</div>
+
+
+<script>
+
+let products=[
+{
+name:"Floral Kurti",
+price:899,
+cat:"kurti",
+img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c"
+},
+
+{
+name:"Designer Saree",
+price:1599,
+cat:"saree",
+img:"https://images.unsplash.com/photo-1583391733956-6c78276477e1"
+},
+
+{
+name:"Western Party Dress",
+price:1799,
+cat:"western",
+img:"https://images.unsplash.com/photo-1593032465171-8cdd6c8b0b4c"
+},
+
+{
+name:"Cotton Kurti",
+price:799,
+cat:"kurti",
+img:"https://images.unsplash.com/photo-1520975922284-1c0d8c7a3b30"
+}
+
+];
+
+let cart=[];
+
+function display(items){
+
+let html="";
+
+items.forEach((p,i)=>{
+
+html+=`
+<div class="card">
+
+<img src="${p.img}">
+
+<h4>${p.name}</h4>
+
+<p class="price">₹${p.price}</p>
+
+<select id="size${i}">
+<option>M</option>
+<option>L</option>
+<option>XL</option>
+<option>2XL</option>
+<option>3XL</option>
+</select>
+
+<br>
+
+<button onclick="addCart(${i})">Add to Cart</button>
+
+</div>
+`;
+
+});
+
+document.getElementById("products").innerHTML=html;
+
+}
+
+display(products);
+
+function filter(cat){
+
+if(cat==="all") display(products);
+
+else display(products.filter(p=>p.cat===cat));
+
+}
+
+function addCart(i){
+
+let size=document.getElementById("size"+i).value;
+
+cart.push({
+name:products[i].name,
+price:products[i].price,
+size:size
+});
+
+showCart();
+
+}
+
+function showCart(){
+
+let html="";
+
+cart.forEach(item=>{
+
+html+=`<p>${item.name} (${item.size}) - ₹${item.price}</p>`;
+
+});
+
+document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function toggleCart(){
+
+document.getElementById("cart").classList.toggle("active");
+
+}
+
+function whatsappOrder(){
+
+let msg="Hello, I want to order:%0A";
+
+cart.forEach(i=>{
+msg+=`${i.name} (${i.size}) - ₹${i.price}%0A`;
+});
+
+window.open(`https://wa.me/91XXXXXXXXXX?text=${msg}`);
+
+}
+
+</script>
+
+</body>
+</html>
